@@ -9,8 +9,8 @@
   <meta content="" name="keywords">
 
   <!-- Favicons -->
-  <link href="myprofile/img/favicon.png.enc" rel="icon">
-  <link href="myprofile/img/apple-touch-icon.png.enc" rel="apple-touch-icon">
+  <link href="myprofile/img/favicon.webp.enc" rel="icon">
+  <link href="myprofile/img/apple-touch-icon.webp.enc" rel="apple-touch-icon">
 
   <!-- Fonts -->
   <link href="https://fonts.googleapis.com" rel="preconnect">
@@ -31,46 +31,65 @@
   
   ======================================================== -->
   <style>
-  #passwordOverlay {
-    position: fixed;
-    inset: 0;
-    background: #111;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 99999;
-  }
-
-  .password-box {
-    background: #fff;
-    padding: 30px;
-    border-radius: 12px;
-    text-align: center;
-    width: 320px;
-  }
-
-  .password-box input {
-    width: 100%;
-    padding: 8px;
-    margin: 10px 0;
-  }
-
-  .password-box button {
-    padding: 8px 20px;
-  }
+  #passwordOverlay{position:fixed;inset:0;z-index:99999;display:flex;overflow:auto;padding:20px;font-family:Poppins,system-ui,sans-serif;
+    background:repeating-radial-gradient(ellipse 120% 80% at 12% 108%,transparent 0 34px,rgba(20,157,221,.17) 35px 36px),
+    repeating-radial-gradient(ellipse 90% 110% at 96% -12%,transparent 0 46px,rgba(20,157,221,.11) 47px 48px),#040b14}
+  .gate{margin:auto;width:100%;max-width:380px;padding:32px 28px;border-radius:20px;background:#0d1825;color:#eef4fa;border:1px solid #21344a;box-shadow:0 24px 60px rgba(0,0,0,.5);text-align:center}
+  .gate .gate-icon{font-size:30px;color:#149ddd}
+  .gate h1{font:600 22px/1.35 Poppins,system-ui,sans-serif;color:#fff;margin:10px 0 6px}
+  .gate p{font-size:14px;color:#9fb2c6;margin:0 0 20px}
+  .gate [hidden]{display:none!important}
+  .pw-field{position:relative}
+  .pw-field input{width:100%;box-sizing:border-box;padding:13px 50px 13px 16px;border-radius:12px;border:1px solid #2b415a;background:#07101b;color:#fff;font-size:16px}
+  .pw-field button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;background:none;color:#9fb2c6;font-size:19px;cursor:pointer}
+  #unlockBtn{width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:#149ddd;color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+  #unlockBtn:hover{background:#0f86bf}
+  .gate input:focus-visible,.gate button:focus-visible{outline:2px solid #6fd0ff;outline-offset:2px}
+  #pwMessage{min-height:20px;margin:14px 0 0;color:#ff8b8b}
+  .bar{height:10px;border-radius:99px;background:#1b2c40;overflow:hidden}
+  .bar div{height:100%;width:0;border-radius:99px;transition:width .2s;
+    background:repeating-linear-gradient(45deg,#149ddd 0 10px,#3bb5ee 10px 20px);background-size:28px 28px;animation:stripe .8s linear infinite}
+  @keyframes stripe{to{background-position:28px 0}}
+  #pPercent{display:block;font-size:34px;font-weight:600;margin-bottom:8px;font-variant-numeric:tabular-nums}
+  #pStatus{margin:14px 0 2px;color:#eef4fa}
+  #pDetail{margin:0;font-size:12px;overflow-wrap:anywhere}
+  #loadNotice{position:fixed;left:16px;right:16px;bottom:16px;z-index:100000;padding:12px;border-radius:10px;background:#7a2530;color:#fff;text-align:center}
+  @media (prefers-reduced-motion:reduce){.bar div{animation:none}}
   </style>
 </head>
 
 <body class="index-page">
   <!-- PASSWORD OVERLAY -->
   <div id="passwordOverlay">
-    <div class="password-box">
-      <h3>Masukkan Password Untuk Membuka Profil</h3>
-      <input type="password" id="pwInput" placeholder="Masukkan Password">
-      <button id="unlockBtn">Buka</button>
-      <p id="pwMessage"></p>
+    <div class="gate">
+      <i class="bi bi-shield-lock gate-icon"></i>
+      <h1>Profil Denta Arvihaknata</h1>
+      <form id="pwForm" novalidate>
+        <p>Masukkan password untuk membuka profil.</p>
+        <div class="pw-field">
+          <input type="password" id="pwInput" placeholder="Password" aria-label="Password" autocomplete="current-password" autocapitalize="off" spellcheck="false">
+          <button type="button" id="eyeBtn" aria-label="Tampilkan password" aria-pressed="false"><i class="bi bi-eye"></i></button>
+        </div>
+        <button type="submit" id="unlockBtn">Buka</button>
+      </form>
+      <div id="pwProgress" hidden>
+        <span id="pPercent">0%</span>
+        <div class="bar" id="pBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="pFill"></div></div>
+        <p id="pStatus" aria-live="polite">Menyiapkan…</p>
+        <p id="pDetail"></p>
+      </div>
+      <p id="pwMessage" role="alert"></p>
     </div>
   </div>
+  <script>
+    // Saat refresh: langsung tampilkan progress, jangan tunggu seluruh halaman termuat
+    try {
+      if (sessionStorage.getItem("resumePassword")) {
+        document.getElementById("pwForm").hidden = true;
+        document.getElementById("pwProgress").hidden = false;
+      }
+    } catch (e) {}
+  </script>
 
 
   <div id="protectedContent" style="display:none;">
@@ -79,7 +98,7 @@
       <i class="header-toggle d-xl-none bi bi-list"></i>
 
       <div class="profile-img">
-        <img src="myprofile/img/my-profile-img.jpg.enc" alt="" class="img-fluid rounded-circle">
+        <img src="myprofile/img/my-profile-img.webp.enc" alt="" class="img-fluid rounded-circle">
       </div>
 
       <a href="https://denta-ah.github.io" class="logo d-flex align-items-center justify-content-center">
@@ -123,14 +142,14 @@
         <!-- Section Title -->
         <div class="container section-title" data-aos="fade-up">
           <h2>About</h2>
-          <p>Saya adalah lulusan dari Institut Teknologi Sumatera (ITERA), Program Studi Teknik Geomatika, dengan minat ketertarikan di bidang teknologi, pemetaan, elektronik dan otomotif. Selama studi, saya telah mengikuti program magang di instansi pemerintah, terlibat dalam penyusunan dokumen Rencana Penanggulangan Bencana (RPB), dan memiliki pengalaman kerja sebagai admin operasional di perusahaan distribusi gas. Saya mampu bekerja secara mandiri maupun dalam tim, serta selalu terbuka untuk belajar hal baru demi mendukung pengembangan karier dan kontribusi maksimal di dunia kerja.</p>
+<p style="text-align: justify;">Lulusan Teknik Geomatika dari Institut Teknologi Sumatera (ITERA) dengan ketertarikan kuat di bidang pemetaan spasial, teknologi informasi, elektronik, dan otomotif. Berpengalaman dalam penyusunan dokumen Rencana Penanggulangan Bencana (RPB) di instansi pemerintah, serta terbiasa menangani administrasi operasional dan distribusi di perusahaan gas LPG. Memiliki ketelitian tinggi, adaptif terhadap tantangan baru, serta mampu bekerja secara mandiri maupun kolaboratif dalam tim untuk memberikan kontribusi optimal bagi perusahaan.</p>
         </div><!-- End Section Title -->
 
         <div class="container" data-aos="fade-up" data-aos-delay="100">
 
           <div class="row gy-4 justify-content-center">
             <div class="col-lg-4">
-              <img src="myprofile/img/my-profile-img.jpg.enc" class="img-fluid" alt="">
+              <img src="myprofile/img/my-profile-img.webp.enc" class="img-fluid" alt="">
             </div>
             <div class="col-lg-8 content">
               <h2>Data Pribadi</h2>            
@@ -150,7 +169,7 @@
                 <div class="col-lg-6">
                   <ul>
                     <li><i class="bi bi-chevron-right"></i> <strong>Blood Type:</strong> <span>A+</span></li>
-                    <li><i class="bi bi-chevron-right"></i> <strong>Age:</strong> <span>26</span></li>
+                    <li><i class="bi bi-chevron-right"></i> <strong>Age:</strong> <span id="age">27</span></li>
                     <li><i class="bi bi-chevron-right"></i> <strong>Address:</strong> <span>Jl. Lintas Timur Pantai Sumatera, Desa Tegal Ombo, Kec. Way Bungur, Kab. Lampung Timur</span></li>
                     <li><i class="bi bi-chevron-right"></i> <strong>Phone:</strong> <span>0895 3392 37818</span></li>
                     <li><i class="bi bi-chevron-right"></i> <strong>Email:</strong> <span>denta.kna@gmail.com</span></li>
@@ -230,7 +249,7 @@
                   <div class="portfolio-info">
                     <h4>Foto 4</h4>
                     <p>Riwayat Kerja PT KNA</p>
-                    <a href="myprofile/portfolio/foto/Riwayat Kerja PT.jpg.enc" title="Foto 3" data-gallery="portfolio-gallery-app" class="preview-link"><i class="bi bi-zoom-in"></i></a>
+                    <a href="myprofile/portfolio/foto/Riwayat Kerja.jpg.enc" title="Foto 4" data-gallery="portfolio-gallery-app" class="preview-link"><i class="bi bi-zoom-in"></i></a>
                   </div>
                 </div>
               </div><!-- End Portfolio Item -->
@@ -257,16 +276,6 @@
                 </div>
               </div><!-- End Portfolio Item -->
 
-              <div class="col-lg-3 col-md-6 portfolio-item isotope-item filter-app">
-                <div class="portfolio-content h-100">
-                  <img src="myprofile/portfolio/foto/Riwayat Kerja.jpg.enc" class="img-fluid" alt="">
-                  <div class="portfolio-info">
-                    <h4>Foto 7</h4>
-                    <p>Riwayat Kerja PT KNA</p>
-                    <a href="myprofile/portfolio/foto/Riwayat Kerja.jpg.enc" title="Foto 7" data-gallery="portfolio-gallery-app" class="preview-link"><i class="bi bi-zoom-in"></i></a>
-                  </div>
-                </div>
-              </div><!-- End Portfolio Item -->
 
               <div class="col-lg-3 col-md-6 portfolio-item isotope-item filter-app">
                 <div class="portfolio-content h-100">
@@ -274,7 +283,7 @@
                   <div class="portfolio-info">
                     <h4>Foto 8</h4>
                     <p>Pembuatan Soal Ujian MI</p>
-                    <a href="myprofile/portfolio/foto/pembuatan soal ujian.png.enc" title="Foto 7" data-gallery="portfolio-gallery-app" class="preview-link"><i class="bi bi-zoom-in"></i></a>
+                    <a href="myprofile/portfolio/foto/pembuatan soal ujian.png.enc" title="Foto 8" data-gallery="portfolio-gallery-app" class="preview-link"><i class="bi bi-zoom-in"></i></a>
                   </div>
                 </div>
               </div><!-- End Portfolio Item -->
@@ -285,7 +294,8 @@
                   <div class="portfolio-info">
                     <h4>Foto 9</h4>
                     <p>Market Research</p>
-                    <a href="myprofile/portfolio/foto/market research.png.enc" title="Foto 7" data-gallery="portfolio-gallery-app" class="preview-link"><i class="bi bi-zoom-in"></i></a>
+                    <a href="myprofile/portfolio/foto/market research.png.enc" title="Foto 9" data-gallery="portfolio-gallery-app" class="preview-link"><i class="bi bi-zoom-in"></i></a>
+                    <a href="http://github.com/denta-ah" target="_blank" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a>
                   </div>
                 </div>
               </div><!-- End Portfolio Item -->
@@ -296,7 +306,7 @@
                   <div class="portfolio-info">
                     <h4>Foto 9</h4>
                     <p>Input Nilai ke RDM</p>
-                    <a href="myprofile/portfolio/foto/input nilai rdm.png.enc" title="Foto 7" data-gallery="portfolio-gallery-app" class="preview-link"><i class="bi bi-zoom-in"></i></a>
+                    <a href="myprofile/portfolio/foto/input nilai rdm.png.enc" title="Foto 9" data-gallery="portfolio-gallery-app" class="preview-link"><i class="bi bi-zoom-in"></i></a>
                   </div>
                 </div>
               </div><!-- End Portfolio Item -->
@@ -330,7 +340,7 @@
                   <div class="portfolio-info">
                     <h4>Video 2</h4>
                     <p>Flashing</p>
-                    <a href="myprofile/portfolio/videos/flash a37f.jpg.enc" title="Video 3" data-gallery="portfolio-gallery-product" class="preview-link"><i class="bi bi-zoom-in"></i></a>
+                    <a href="myprofile/portfolio/videos/flash a37f.jpg.enc" title="Video 2" data-gallery="portfolio-gallery-product" class="preview-link"><i class="bi bi-zoom-in"></i></a>
                     <a href="https://www.youtube.com/watch?v=nClxBrSBN00" target="_blank" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a>
                   </div>
                 </div>
@@ -379,18 +389,8 @@
                     <p>CHCNAV Alpha LiDAR Solution</p>
                     <a href="myprofile/portfolio/sertifikat/Denta Ah - Sertifikat Webinar (CHCNAV Alpha LiDAR Solution)-1.jpg.enc" title="Certificate 4" data-gallery="portfolio-gallery-branding" class="preview-link"><i class="bi bi-zoom-in"></i></a>
                     <!-- <a href="portfolio-details.html" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a> -->
-                  </div>
-                </div>
-              </div><!-- End Portfolio Item -->
+                    <a href="myprofile/portfolio/sertifikat/Sertifikat Webinar.pdf.enc" target="_blank" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a>
 
-              <div class="col-lg-3 col-md-6 portfolio-item isotope-item filter-branding">
-                <div class="portfolio-content h-100">
-                  <img src="myprofile/portfolio/sertifikat/Denta Ah - Sertifikat Webinar (Stategi Peningkatan Pemahaman terhadap Bencana Hidrometerologi di Indonesia)-1.jpg.enc" class="img-fluid" alt="">
-                  <div class="portfolio-info">
-                    <h4>Certificate 5</h4>
-                    <p>Stategi Peningkatan Pemahaman terhadap Bencana Hidrometerologi di Indonesia</p>
-                    <a href="myprofile/portfolio/sertifikat/Denta Ah - Sertifikat Webinar (Stategi Peningkatan Pemahaman terhadap Bencana Hidrometerologi di Indonesia)-1.jpg.enc"glightbox preview-link"><i class="bi bi-zoom-in"></i></a>
-                    <!-- <a href="portfolio-details.html" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a> -->
                   </div>
                 </div>
               </div><!-- End Portfolio Item -->
@@ -402,79 +402,6 @@
                     <h4>Certificate 6</h4>
                     <p>Pelatihan Pemetaan Dengan Openstreetmap</p>
                     <a href="myprofile/portfolio/sertifikat/Denta Ah - Sertifikat Pelatihan (Pelatihan Pemetaan dengan Openstreetmap)-2.jpg.enc" title="Certificate 6" data-gallery="portfolio-gallery-branding" class="preview-link"><i class="bi bi-zoom-in"></i></a>
-                    <!-- <a href="portfolio-details.html" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a> -->
-                  </div>
-                </div>
-              </div><!-- End Portfolio Item -->
-
-              <div class="col-lg-3 col-md-6 portfolio-item isotope-item filter-branding">
-                <div class="portfolio-content h-100">
-                  <img src="myprofile/portfolio/sertifikat/Denta Ah - Sertifikat Webinar (Infomasi GEospasial untuk Profesi Penilai Menjadikannya Spesial)-1.jpg.enc" class="img-fluid" alt="">
-                  <div class="portfolio-info">
-                    <h4>Certificate 7</h4>
-                    <p>Diskusi Santai Geomatika : Informasi Geospasial untuk Profesi Penilai Menjadikannya Spesial</p>
-                    <a href="myprofile/portfolio/sertifikat/Denta Ah - Sertifikat Webinar (Infomasi GEospasial untuk Profesi Penilai Menjadikannya Spesial)-1.jpg.enc" title="Certificate 7" data-gallery="portfolio-gallery-branding" class="preview-link"><i class="bi bi-zoom-in"></i></a>
-                    <!-- <a href="portfolio-details.html" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a> -->
-                  </div>
-                </div>
-              </div><!-- End Portfolio Item -->
-
-              <div class="col-lg-3 col-md-6 portfolio-item isotope-item filter-branding">
-                <div class="portfolio-content h-100">
-                  <img src="myprofile/portfolio/sertifikat/SERTIFIKAT SEMINAR NASIONAL MKG ITERA_Denta Arvihaknata-1.jpg.enc" class="img-fluid" alt="">
-                  <div class="portfolio-info">
-                    <h4>Certificate 8</h4>
-                    <p>Peserta Seminar Nasional Online UPT MKG ITERA</p>
-                    <a href="myprofile/portfolio/sertifikat/SERTIFIKAT SEMINAR NASIONAL MKG ITERA_Denta Arvihaknata-1.jpg.enc" title="Certificate 8" data-gallery="portfolio-gallery-branding" class="preview-link"><i class="bi bi-zoom-in"></i></a>
-                    <!-- <a href="portfolio-details.html" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a> -->
-                  </div>
-                </div>
-              </div><!-- End Portfolio Item -->
-
-              <div class="col-lg-3 col-md-6 portfolio-item isotope-item filter-branding">
-                <div class="portfolio-content h-100">
-                  <img src="myprofile/portfolio/sertifikat/Denta Ah - Sertifikat SG (Biotechnologi Roles In Human Helath_Oncology and Embrylology Perspective)-1.jpg.enc" class="img-fluid" alt="">
-                  <div class="portfolio-info">
-                    <h4>Certificate 9</h4>
-                    <p>Biotechnology Roles in Human Health : Oncology and Embryology Perfective</p>
-                    <a href="myprofile/portfolio/sertifikat/Denta Ah - Sertifikat SG (Biotechnologi Roles In Human Helath_Oncology and Embrylology Perspective)-1.jpg.enc" title="Certificate 9" data-gallery="portfolio-gallery-branding" class="preview-link"><i class="bi bi-zoom-in"></i></a>
-                    <!-- <a href="portfolio-details.html" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a> -->
-                  </div>
-                </div>
-              </div><!-- End Portfolio Item -->
-
-              
-              <div class="col-lg-3 col-md-6 portfolio-item isotope-item filter-branding">
-                <div class="portfolio-content h-100">
-                  <img src="myprofile/portfolio/sertifikat/Denta Ah - Sertifikat Webinar (Metode Survei Batrimetri).jpg.enc" class="img-fluid" alt="">
-                  <div class="portfolio-info">
-                    <h4>Certificate 10</h4>
-                    <p>Metode Survei Batimetri menggunakan Teknologi Akustik dan Data Citra Satelit pada Perairan Dangkal</p>
-                    <a href="myprofile/portfolio/sertifikat/Denta Ah - Sertifikat Webinar (Metode Survei Batrimetri).jpg.enc" title="Certificate 10" data-gallery="portfolio-gallery-branding" class="preview-link"><i class="bi bi-zoom-in"></i></a>
-                    <!-- <a href="portfolio-details.html" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a> -->
-                  </div>
-                </div>
-              </div><!-- End Portfolio Item -->
-
-              <div class="col-lg-3 col-md-6 portfolio-item isotope-item filter-branding">
-                <div class="portfolio-content h-100">
-                  <img src="myprofile/portfolio/sertifikat/Denta Ah - Sertifikat Webinar (Sertifikat Tanah Elektonik)-1.jpg.enc" class="img-fluid" alt="">
-                  <div class="portfolio-info">
-                    <h4>Certificate 11</h4>
-                    <p>Sertifikat Tanah Elektronik</p>
-                    <a href="myprofile/portfolio/sertifikat/Denta Ah - Sertifikat Webinar (Sertifikat Tanah Elektonik)-1.jpg.enc" title="Certificate 11" data-gallery="portfolio-gallery-branding" class="preview-link" ><i class="bi bi-zoom-in"></i></a>
-                    <!-- <a href="portfolio-details.html" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a> -->
-                  </div>
-                </div>
-              </div><!-- End Portfolio Item -->
-
-              <div class="col-lg-3 col-md-6 portfolio-item isotope-item filter-branding">
-                <div class="portfolio-content h-100">
-                  <img src="myprofile/portfolio/sertifikat/Denta Ah - Sertifikat Webinar (Pemanfatan Media Sosial dalam Mengurangi Risiko Bencana)-1.jpg.enc" class="img-fluid" alt="">
-                  <div class="portfolio-info">
-                    <h4>Certificate 12</h4>
-                    <p>Pemanfaatan Media Sosial dalam Mengurasi Risiko Bencana</p>
-                    <a href="myprofile/portfolio/sertifikat/Denta Ah - Sertifikat Webinar (Pemanfatan Media Sosial dalam Mengurangi Risiko Bencana)-1.jpg.enc" title="Certificate 12" data-gallery="portfolio-gallery-branding" class="preview-link"><i class="bi bi-zoom-in"></i></a>
                     <!-- <a href="portfolio-details.html" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a> -->
                   </div>
                 </div>
@@ -590,12 +517,12 @@
 
               <div class="col-lg-3 col-md-6 portfolio-item isotope-item filter-branding">
                 <div class="portfolio-content h-100">
-                  <img src="myprofile/portfolio/sertifikat/sertifikat kampus/Sertifikat Akreditasi Terbaru ITERA Per Tanggal 23 Feb 2021 - 23 Feb 2026-1.jpg.enc" class="img-fluid" alt="">
+                  <img src="myprofile/portfolio/sertifikat/sertifikat kampus/Sertifikat Akreditasi ITERA 2025.jpg.enc" class="img-fluid" alt="">
                   <div class="portfolio-info">
                     <h4>Certificate 22</h4>
                     <p>Sertifikat Akreditasi Kampus</p>
-                    <a href="myprofile/portfolio/sertifikat/sertifikat kampus/Sertifikat Akreditasi Terbaru ITERA Per Tanggal 23 Feb 2021 - 23 Feb 2026-1.jpg.enc" title="Certificate 22" data-gallery="portfolio-gallery-branding" class="preview-link"><i class="bi bi-zoom-in"></i></a>
-                    <a href="https://ftik.itera.ac.id/akreditasi/" target="_blank" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a>
+                    <a href="myprofile/portfolio/sertifikat/sertifikat kampus/Sertifikat Akreditasi ITERA 2025.jpg.enc" title="Certificate 22" data-gallery="portfolio-gallery-branding" class="preview-link"><i class="bi bi-zoom-in"></i></a>
+                    <a href="https://penjamu.itera.ac.id/services/preview_akre_itera/B1mYUPvpZ7kUHGpjacBUcSOSusvG56O4SWCoB4tPicJe9CZ3BA5ubp70KRMcRQWjghyb7MKzKOB4Sg8X_fT-dA==" target="_blank" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a>
                   </div>
                 </div>
               </div><!-- End Portfolio Item -->
@@ -607,7 +534,7 @@
                     <h4>Certificate 23</h4>
                     <p>Sertifikat Akreditasi Prodi Teknik Geomatika</p>
                     <a href="myprofile/portfolio/sertifikat/sertifikat kampus/Sertifikat Teknik Geomatika-1.jpg.enc" title="Certificate 23" data-gallery="portfolio-gallery-branding" class="preview-link"><i class="bi bi-zoom-in"></i></a>
-                    <a href="https://ftik.itera.ac.id/akreditasi/" target="_blank" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a> 
+                    <a href="https://penjamu.itera.ac.id/services/preview_akre_prodi/C3s61UvXXHIp7BO2n8kvvBza1vY01h33uOoTOunofNpZCR8zHil530D3VHIDFB1ioMNZGQYxRzmqMlojmQ7IKw==" target="_blank" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a> 
                   </div>
                 </div>
               </div><!-- End Portfolio Item -->
@@ -633,7 +560,7 @@
                   <div class="portfolio-info">
                     <h4>Skripsi</h4>
                     <p>Skripsi Denta Arvihaknata</p>
-                    <!-- <a href="myprofile/portfolio/jurnal/book 1.jpg.enc" title="Journal 1" data-gallery="portfolio-gallery-book" class="preview-link"><i class="bi bi-zoom-in"></i></a> -->
+                    <!-- <a href="myprofile/portfolio/jurnal/book 1.jpg.enc" title="Skripsi" data-gallery="portfolio-gallery-book" class="preview-link"><i class="bi bi-zoom-in"></i></a> -->
                     <a href="https://repository.itera.ac.id/depan/submission/SB2405280031" target="_blank" title="More Details" class="details-link"><i class="bi bi-link-45deg"></i></a>
                   </div>
                 </div>
@@ -654,7 +581,7 @@
         <!-- Section Title -->
         <div class="container section-title" data-aos="fade-up">
           <h2>Resume</h2>
-          <p>Saya adalah lulusan Teknik Geomatika dari Institut Teknologi Sumatera dengan ketertarikan dan pemahaman di bidang pemetaan, elektronik dan otomotif. Saya pernah menjalani program magang di Badan Penanggulangan Bencana Daerah (BPBD) Provinsi Lampung, dan turut berkontribusi sebagai tim penyusun Dokumen Rencana Penanggulangan Bencana (RPB) 2025–2029 di Pemerintah Kabupaten Way Kanan. Selain itu, saya juga memiliki pengalaman bekerja sebagai admin operasional di perusahaan yang bergerak di bidang distribusi gas.</p>
+            <p style="text-align: justify;">Lulusan Teknik Geomatika Institut Teknologi Sumatera (ITERA) yang disiplin, dapat diandalkan, dan adaptif. Berpengalaman sebagai Admin Operasional dengan pemahaman kuat mengenai alur administrasi, pengelolaan data, serta operasional perusahaan dan pemetaan spasial. Terampil mengoperasikan komputer (Microsoft Office dan perangkat lunak pemetaan) serta memiliki kemampuan teknis dalam perawatan maupun perbaikan perangkat elektronik, mobil, dan sepeda motor. Mampu bekerja secara mandiri maupun kolaboratif dalam tim dengan motivasi tinggi untuk terus berkembang dan memberikan kontribusi optimal bagi perusahaan.</p>
         </div><!-- End Section Title -->
         
         <div class="container">
@@ -697,23 +624,23 @@
                 <h5>2018 - 2024 (cuti 1 tahun) IPK : 3.68</h5>
               </div><!-- Edn Resume Item -->
 
-              <h3 class="resume-title">Riwayat Pekerjaan (Non-Official)</h3>
+              <h3 class="resume-title">Riwayat Pekerjaan (<i>Freelance / On-Demand</i>)</h3>
                   <!-- <div class="resume-item"></div> -->
                   <div class="resume-item">
-                    <h4>Driver LPG</h4>
-                    <ul>
-                      <li>Mengirim lebih dari 1000+ tabung LPG per bulan ke Pelanggan dengan kendaraan roda 4</li>
-                    </ul>
+                    <h4>Driver</h4>                    
                   </div>
 
                   <div class="resume-item">
                     <h4>Teknisi Mandiri</h4>
+                    <ul>
+                      <li>Perawatan dan perbaikan kelistrikan dasar, perangkat elektronik, serta mekanik kendaraan.</li>
+                    </ul>
                   </div>
 
                   <div class="resume-item">
-                    <h4>Operator Tractor</h4>
+                    <h4>Operator Alat Mesin Pertanian</h4>
                     <ul>
-                      <li>Membajak lahan sawah 1+ Ha per musim</li>
+                      <li>Pengoperasian traktor pengolahan lahan pertanian</li>
                     </ul>
                   </div>
 
@@ -737,7 +664,7 @@
             </div>
 
             <div class="col-lg-6" data-aos="fade-up" data-aos-delay="200">
-              <h3 class="resume-title">Riwayat Pekerjaan (Official)</h3>
+              <h3 class="resume-title">Riwayat Pekerjaan</h3>
               <div class="resume-item">
                 <h4>Tim Teknis Penyusun Dokumen RPB 2025-2029 Kabupaten Way Kanan - Pegawai Kontrak</h4>
                 <h5>2024</h5>
@@ -753,18 +680,12 @@
                 <h5>2022 - 2023</h5>
                 <p><em>PT. Karunia Nala Argani - Pegawai Tetap</em></p>
                 <ul>
-                  <li>Memastikan kelancaran kegiatan harian operasional (gudang, logistik, jadwal pengiriman, layanan)</li>
-                  <li>Menyelesaikan kendala operasional di lapangan</li>
-                  <li>Membuat laporan jurnal harian perusahaan</li>
-                  <li>Melaporkan pemasukan dan pengeluaran perusahaan setiap hari ke kantor pusat melalui email</li>
-                  <li>Melaporkan keuangan operasional perusahaan setiap minggu ke kantor pusat melalui email</li>
-                  <li>Melakukan pelaporan bulanan ke Kantor Pertamina Patra Niaga, Pahoman, Kota Bandar Lampung, 35212</li>
-                  <li>Melakukan pelaporan/input data ke website Pertamina setiap hari</li>
-                  <li>Bertanggung jawab terhadap keuangan perusahaan</li>
-                  <li>Bertanggung jawab terhadap gaji karyawan sesuai aturan kantor pusat</li>
-                  <li>Bertanggung jawab menjaga inventaris perusahaan termasuk service kendaraan truck dan pajak</li>
-                  <li>Melakukan kunjungan rutin bulanan ke client perusahaan</li>
-                  <li>Melayani tamu</li>
+                  <li>Mengelola dan memastikan kelancaran operasional harian (gudang, logistik, pengiriman, layanan) serta menangani kendala di lapangan.</li>
+                  <li>Menyusun dan melaporkan jurnal, keuangan (harian &amp; mingguan), serta data operasional ke Kantor Pusat dan sistem Pertamina.</li>
+                  <li>Melakukan pelaporan bulanan ke Pertamina Patra Niaga.</li>
+                  <li>Bertanggung jawab atas keuangan operasional perusahaan dan penggajian karyawan sesuai kebijakan pusat.</li>
+                  <li>Mengelola inventaris kantor &amp; gudang termasuk perawatan kendaraan operasional dan administrasinya.</li>
+                  <li>Melakukan kunjungan rutin ke klien serta melayani tamu perusahaan.</li>
                 </ul>
               </div><!-- Edn Resume Item -->
 
@@ -772,6 +693,9 @@
                 <h4>Magang</h4>
                 <h5>2021</h5>
                 <p><em>BPBD Provinsi Lampung </em></p>
+                <ul>
+                  <li>Melakukan pengumpulan, pengolahan, dan pemetaan data spasial terkait wilayah rawan bencana menggunakan teknologi Sistem Informasi Geografis (SIG).</li>
+                </ul>
               </div><!-- Edn Resume Item -->
 
               <div class="resume-item">
@@ -795,9 +719,10 @@
         <div class="container section-title" data-aos="fade-up">
           <div class="row">
             <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
-              <h2>Prestasi</h2>        
+              <h2>Penghargaan dan Beasiswa</h2>        
               <ul>
                 <li>2017 : Olimpiade Sains Kabupaten/Kota Matematika (OSK) - Peserta</li>
+                <li>2018 - 2022 : Penerima Beasiswa Penuh Bidikmisi – Kemenristekdikti</li>
                 <li>2021 : Finalis Mahasiswa Berprestasi Akademik Prodi Teknik Geomatika '2018</li>
                 <li>1st Place in Class - Junior High School (Semesters 1-6)</li>
                 <li>3rd Place in Class - Senior High School (Semester 1 & 3)</li>
@@ -806,7 +731,7 @@
             </div>
             
             <div class="col-lg-6" data-aos="fade-up" data-aos-delay="200">
-            <h2>Pengalaman Organisasi</h2>
+            <h2>Riwayat Organisasi</h2>
               <ul>
                 <li>2019 - 2024 : Anggota Himpunan Mahasiswa Geomatika</li>
                 <li>2018 - 2020 : Bandung Karate Club</li>
@@ -835,13 +760,10 @@
               <div>
                 <h4 class="title">Bidang Teknologi & IT</h4>
                 <ul class="checklist">
-                  <li>Microsoft Office (<i>World, Excel, Power Point, Visio, Outlook, Picture Manager, One Note</i>)</li>
-                  <li>Software Pengelolaan Data Spasial (<i>ArcGIS, QGIS, Global Mapper, Agisoft Metashape, ENVi, CATmdEDit </i>)</li>
-                  <li>Web Development (Basic)</li>
-                  <li>MetaEditor & MT4</li>
-                  <li>AutoCAD</li>
-                  <li>Instalasi dan perawatan laptop (Flashing sistem operasi, Penggantian RAM, HDD, SSD, Fan, Keyboard, Monitor, Touchpad, Speaker, etc.)</li>
-                  <li>Flashing dan perbaikan ringan HP</li>
+                  <li><strong>Microsoft Office:</strong> <i>Word, Excel, PowerPoint, Visio, Outlook, dan OneNote</i>.</li>
+                  <li><strong>Pengolahan Data Spasial &amp; CAD:</strong> <i>ArcGIS, QGIS, Global Mapper, Agisoft Metashape, ENVI, CATmdEdit, dan AutoCAD</i>.</li>
+                  <li><strong>Pemrograman &amp; Trading Tools:</strong> <i>Web Development dasar (HTML, CSS, JavaScript), Git/GitHub, serta MetaEditor &amp; MetaTrader 4 (MQL4)</i>.</li>
+                  <li><strong>Perawatan &amp; Perbaikan Perangkat Keras:</strong> Instalasi ulang sistem operasi (Windows/Linux) dan penggantian komponen laptop (RAM, HDD/SSD, kipas/fan, keyboard, layar LCD, touchpad, dan speaker), serta <i>flashing</i> dan perbaikan ringan ponsel.</li>
                 </ul>
               </div>
             </div>
@@ -850,11 +772,12 @@
             <div class="col-lg-4 col-md-6 service-item d-flex" data-aos="fade-up" data-aos-delay="200">
               <div class="icon flex-shrink-0"><i class="bi bi-card-checklist"></i></div>
               <div>
-                <h4 class="title">Kecakapan</h4>
+                <h4 class="title">Kecakapan &amp; Kemampuan</h4>
                 <ul class="checklist">
-                  <li>Bahasa Indonesia</li>
-                  <li>Bahasa Inggris (Pasif)</li>
-                  <li>Bahasa Jawa</li>
+                  <li><strong>Bahasa Indonesia:</strong> Aktif (Lisan &amp; Tulisan)</li>
+                  <li><strong>Bahasa Inggris:</strong> Pasif (Membaca &amp; Pemahaman Teknis)</li>
+                  <li><strong>Bahasa Jawa:</strong> Aktif (Lisan)</li>
+                  <li><strong>Mengemudi:</strong> Kendaraan roda 2, roda 4, dan roda 6</li>
                 </ul>
               </div>
             </div><!-- End Service Item -->
@@ -864,8 +787,9 @@
               <div>
                 <h4 class="title">Bidang Mekanik dan Otomotif</h4>
                 <ul class="checklist">
-                  <li>Melakukan servis motor secara mandiri (Karburator, piston, kampas kopling/ganda, sistem rem, sock, kiprok, CDI, spull, CVT (roller, belt), dan sistem kelistrikan, etc.)</li>
-                  <li>Melakukan perawatan dan perbaikan mobil (Perbaikan power window lemah, penggantian booster rem, servis power steering, spooring & balancing sederhana, diagnosa dan perbaikan kabel indikator, penggantian oli dan filter, pengisian freon ac, etc.)</li>
+                  <li><strong>Perawatan &amp; Perbaikan Sepeda Motor:</strong> Servis karburator, piston, kampas kopling, sistem pengereman, suspensi (shockbreaker), sistem pengapian &amp; pengisian (CDI, kiprok, spul), transmisi CVT (roller, v-belt), serta kelistrikan bodi.</li>
+                  <li><strong>Perbaikan Mesin &amp; Pengapian Mobil:</strong> Penggantian ring piston, rantai keteng (kamprat), penyetelan klep, servis karburator, servis dinamo (starter/alternator), serta pengecekan sistem pengapian (delko, platina, dan koil).</li>
+                  <li><strong>Perawatan, Kaki-Kaki &amp; Kelistrikan Mobil:</strong> Penggantian kampas dan booster rem, servis power steering, perbaikan power window, diagnosa kelistrikan &amp; kabel indikator, penggantian oli dan filter, spooring-balancing sederhana, serta pengisian freon AC.</li>
                 </ul>
               </div>
             </div><!-- End Service Item -->
@@ -876,11 +800,9 @@
               <div>
                 <h4 class="title">Bidang Pertanian</h4>
                 <ul class="checklist">
-                  <li>Terlatih dalam pengoperasian traktor Quick G1000 Boxer</li>
-                  <li>Melakukan pengoperasian dan perawatan rutin traktor</li>
-                  <li>Mengejakan pembajakan dan penggatuan sawah dengan alat mekanis</li>
-                  <li>Melakukan persiapan lahan untuk budidaya padi atau jagung</li> 
-                  <li>Mengoperasikan mesin pemotong rumput untuk perawatan area pertanian</li>               
+                  <li>Operator Traktor: Mengoperasikan dan merawat traktor tangan (Quick G1000 Boxer) untuk pembajakan, penggaruan sawah, serta persiapan lahan padi dan jagung.</li>
+                  <li>Perbaikan Alsintan: Merawat dan memperbaiki sprayer elektrik/manual, pompa air irigasi, serta mesin pemotong rumput.</li>
+                  <li>Pemeliharaan Lahan: Mengoperasikan mesin pemotong rumput dan pengendalian gulma area pertanian.</li>           
                 </ul>
               </div>
             </div><!-- End Service Item -->
@@ -890,10 +812,10 @@
               <div>
                 <h4 class="title">Bidang Listrik & Peralatan</h4>
                 <ul class="checklist">
-                  <li>Instalasi listrik rumah sederhana</li>
-                  <li>Perbaikan kabel dan sambungan listrik</li>
-                  <li>Perbaikan mesin kecil : Mesin potong rumput, Mesin senso(chainsaw)</li>
-                  <li>Perbaikan senapan angin dan pompa</li>
+                  <li>Instalasi listrik rumah sederhana serta perbaikan kabel dan sambungan listrik.</li>
+                  <li>Perbaikan peralatan elektronik rumah tangga (penanak nasi, blender, setrika listrik, mesin cuci, dan pompa air, dsb.).</li>
+                  <li>Perbaikan mesin kecil (small engine): mesin potong rumput, mesin pompa air irigasi (alkon) dan gergaji mesin (chainsaw).</li>
+                  <li>Perawatan dan perbaikan mekanis ringan (senapan angin dan pompa manual).</li>
                 </ul>
               </div>
             </div><!-- End Service Item -->
@@ -903,9 +825,9 @@
               <div>
                 <h4 class="title">Market Research (Independent)</h4>
                 <ul class="checklist">
-                  <li>Melakukan analisa market menggunakan indicator teknikal (MT4)</li>
-                  <li>Menguji dan memodifikasi indicator trading</li>
-                  <li>Menganalisa pergerakan harga untuk pengembangan strategi</li>
+                  <li><strong>Analisis Teknikal &amp; Pergerakan Harga:</strong> Menganalisis struktur pasar dan data historis pergerakan harga menggunakan indikator teknikal pada platform MetaTrader 4 (MT4).</li>
+                  <li><strong>Pengembangan &amp; Modifikasi Indikator:</strong> Merancang, memodifikasi, dan menguji kustomisasi skrip indikator maupun sistem otomatis (MQL4) melalui MetaEditor.</li>
+                  <li><strong>Riset &amp; Validasi Strategi:</strong> Melakukan pengujian data historis (<i>backtesting</i>) dan evaluasi performa untuk pengembangan strategi perdagangan berbasis data.</li>
                 </ul>
               </div>
             </div><!-- End Service Item -->
@@ -1052,12 +974,27 @@
             <!-- Photo -->
             <div class="col-lg-3">
               <div class="info-item d-flex align-items-start" data-aos="fade-up" data-aos-delay="400">
-                <a href="myprofile/img/Denta Ah - Foto 4x6.jpg.enc" target="_blank" rel="noopener noreferrer">
+                <a href="myprofile/img/Denta Ah - Foto 4x6.webp.enc" target="_blank" rel="noopener noreferrer">
                   <i class="bi bi-journal-text flex-shrink-0 me-3"></i>
                 </a>
                 <div>
                   <h3>Foto</h3>
-                  <p><a href="myprofile/img/Denta Ah - Foto 4x6.jpg.enc" 
+                  <p><a href="myprofile/img/Denta Ah - Foto 4x6.webp.enc" 
+                    target="_blank" rel="noopener noreferrer">klik untuk melihat</a><br>
+                    <small><em></em></small></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Surat Pengalaman Kerja -->
+            <div class="col-lg-3">
+              <div class="info-item d-flex align-items-start" data-aos="fade-up" data-aos-delay="400">
+                <a href="myprofile/portfolio/Surat Pengalaman Kerja.pdf.enc" target="_blank" rel="noopener noreferrer">
+                  <i class="bi bi-journal-text flex-shrink-0 me-3"></i>
+                </a>
+                <div>
+                  <h3>Paklaring</h3>
+                  <p><a href="myprofile/portfolio/Surat Pengalaman Kerja.pdf.enc" 
                     target="_blank" rel="noopener noreferrer">klik untuk melihat</a><br>
                     <small><em></em></small></p>
                 </div>
@@ -1076,7 +1013,7 @@
 
       <div class="container">
         <div class="copyright text-center ">
-          <p>©2025 <span>Copyright </span> <strong class="px-1 sitename"><a href="https://denta-ah.github.io" target="_blank" rel="noopener noreferrer">Denta Ah</a></strong> <span>All Rights Reserved</span></p>
+          <p>©2026 <span>Copyright </span> <strong class="px-1 sitename"><a href="https://denta-ah.github.io" target="_blank" rel="noopener noreferrer">Denta Ah</a></strong> <span>All Rights Reserved</span></p>
         </div>
         <div class="credits">        
           Design inspired by <a href="https://bootstrapmade.com/">BootstrapMade</a>
@@ -1129,239 +1066,200 @@
   </div>
 
   <script>
+  (() => {
+    const ITERATIONS = 200000, PARALLEL = 4;
+    const $ = id => document.getElementById(id);
+    const keys = new Map();
+    let running = false, bytes = 0;
 
-    const ITERATIONS = 200000;
-    let decryptRunning = false; // FIX RACE CONDITION
-
-    /* =========================
-      DERIVE KEY (TETAP SAMA)
-    ========================= */
-    async function deriveKey(password, salt) {
-
-      const keyMaterial = await crypto.subtle.importKey(
-        "raw",
-        new TextEncoder().encode(password),
-        { name: "PBKDF2" },
-        false,
-        ["deriveKey"]
-      );
-
-      return crypto.subtle.deriveKey(
-        {
-          name: "PBKDF2",
-          salt: salt,
-          iterations: ITERATIONS,
-          hash: "SHA-256"
-        },
-        keyMaterial,
-        {
-          name: "AES-GCM",
-          length: 256
-        },
-        false,
-        ["decrypt"]
-      );
+    // Format file: "ENC1" | salt(16) | iv(12) | tag(16) | ciphertext
+    function getKey(password, salt) {
+      const id = salt.join(",");
+      if (!keys.has(id)) {
+        keys.set(id, crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"])
+          .then(base => crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: ITERATIONS, hash: "SHA-256" },
+            base, { name: "AES-GCM", length: 256 }, false, ["decrypt"])));
+      }
+      return keys.get(id);
     }
 
-    /* =========================
-      DECRYPT BUFFER (TETAP SAMA)
-    ========================= */
-    async function decryptBuffer(buffer, password) {
+    async function decryptBuffer(data, password) {
+      if (new TextDecoder().decode(data.subarray(0, 4)) !== "ENC1") throw new Error("Format file tidak valid");
+      const body = new Uint8Array(data.length - 32);          // ciphertext + tag
+      body.set(data.subarray(48));
+      body.set(data.subarray(32, 48), data.length - 48);
+      const key = await getKey(password, data.slice(4, 20));
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: data.slice(20, 32) }, key, body);
+    }
 
-      const data = new Uint8Array(buffer);
+    // Unduh sambil menghitung byte yang benar-benar diterima
+    async function download(path, onPart) {
+      const res = await fetch(path);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const total = Number(res.headers.get("content-length")) || 0;
+      if (!res.body) {
+        const all = new Uint8Array(await res.arrayBuffer());
+        bytes += all.length;
+        return all;
+      }
+      const reader = res.body.getReader(), chunks = [];
+      let size = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value); size += value.length; bytes += value.length;
+        onPart(total ? Math.min(size / total, 1) : 0);
+      }
+      const out = new Uint8Array(size);
+      let pos = 0;
+      for (const c of chunks) { out.set(c, pos); pos += c.length; }
+      return out;
+    }
 
-      // 🔥 VALIDASI HEADER
-      const magic = new TextDecoder().decode(data.slice(0, 4));
-      if (magic !== "ENC1") {
-        throw new Error("Format file tidak valid");
+    function mimeType(path) {
+      const ext = path.toLowerCase().replace(/\.enc$/, "").split(".").pop();
+      return { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png",
+               webp: "image/webp", mp4: "video/mp4" }[ext] || "application/octet-stream";
+    }
+
+    // Satu file hanya diproses sekali walau dipakai di beberapa tempat
+    function collectFiles() {
+      const files = new Map();
+      document.querySelectorAll("link[href$='.enc'], img[src$='.enc'], a[href$='.enc'], source[src$='.enc'], iframe[src$='.enc']")
+        .forEach(el => {
+          const attr = el.hasAttribute("href") ? "href" : "src";
+          const path = el.getAttribute(attr);
+          if (!files.has(path)) files.set(path, []);
+          files.get(path).push([el, attr]);
+        });
+      return [...files];
+    }
+
+    async function decryptAll(password) {
+      const files = collectFiles(), part = new Array(files.length).fill(0);
+      let finished = 0, opened = 0, rejected = 0, failed = 0, next = 0;
+      keys.clear(); bytes = 0;
+
+      function draw(name) {
+        const pct = Math.floor(part.reduce((a, b) => a + b, 0) / files.length * 100);
+        $("pPercent").textContent = pct + "%";
+        $("pFill").style.width = pct + "%";
+        $("pBar").setAttribute("aria-valuenow", pct);
+        $("pStatus").textContent = opened ? `Mendekripsi file: ${finished} dari ${files.length}` : "Memeriksa password…";
+        $("pDetail").textContent = `${(bytes / 1048576).toFixed(1)} MB diterima` + (name ? " · " + name : "");
       }
 
-      // 🔥 OFFSET BARU (GESER 4 BYTE)
-      const salt = data.slice(4, 20);
-      const iv = data.slice(20, 32);
-      const tag = data.slice(32, 48);
-      const ciphertext = data.slice(48);
-
-      // gabungkan ciphertext + tag (format WebCrypto)
-      const encryptedData = new Uint8Array(ciphertext.length + tag.length);
-      encryptedData.set(ciphertext);
-      encryptedData.set(tag, ciphertext.length);
-
-      const key = await deriveKey(password, salt);
-
-      return crypto.subtle.decrypt(
-        {
-          name: "AES-GCM",
-          iv: iv
-        },
-        key,
-        encryptedData
-      );
-    }
-    /* =========================
-      MIME DETECTOR (TETAP SAMA)
-    ========================= */
-    function detectMimeType(path){
-
-      path = path.toLowerCase();
-
-      if(path.endsWith(".pdf.enc")) return "application/pdf";
-      if(path.match(/\.(jpg|jpeg)\.enc$/)) return "image/jpeg";
-      if(path.match(/\.png\.enc$/)) return "image/png";
-      if(path.match(/\.webp\.enc$/)) return "image/webp";
-      if(path.match(/\.mp4\.enc$/)) return "video/mp4";
-
-      return "application/octet-stream";
-    }
-
-    /* =========================
-      DECRYPT SEMUA FILE .ENC
-    ========================= */
-    async function decryptAll(password){
-      if(decryptRunning) return; // FIX double click / auto unlock race
-      decryptRunning = true;
-
-      try {
-
-        const elements = [
-          ...document.querySelectorAll("img[src$='.enc']"),
-          ...document.querySelectorAll("a[href$='.enc']"),
-          ...document.querySelectorAll("video source[src$='.enc']"),
-          ...document.querySelectorAll("iframe[src$='.enc']")
-        ];
-
-        for(const el of elements){
-
-          let attr = "src";
-          if(el.tagName === "A") attr = "href";
-
-          const filePath = el.getAttribute(attr);
-
-          // FIX: skip jika sudah blob
-          if(!filePath || filePath.startsWith("blob:")) continue;
-
-          const response = await fetch(filePath);
-          if(!response.ok) continue;
-
-          const buffer = await response.arrayBuffer();
-          const decrypted = await decryptBuffer(buffer, password);
-
-          const mimeType = detectMimeType(filePath);
-
-          const blob = new Blob([decrypted], { type: mimeType });
-          const url = URL.createObjectURL(blob);
-
-          el.setAttribute(attr, url);
-
-          /* ===== FIX GLIGHTBOX ===== */
-          if(el.tagName === "IMG"){
-            const parent = el.closest(".portfolio-item");
-            if(parent){
-              const link = parent.querySelector("a.preview-link");
-              if(link){
-                link.href = url;
-              }
-            }
-          }
-
-          /* ===== FIX PDF ===== */
-          if(el.tagName === "A"){
-            el.setAttribute("target","_blank");
-            el.setAttribute("rel","noopener noreferrer");
-          }
-        }
-
-        /* ===== FIX GLIGHTBOX REINIT ===== */
-        if(typeof GLightbox !== "undefined"){
-          if(window._lightbox){
-            window._lightbox.destroy();
-          }
-          window._lightbox = GLightbox({
-            selector: '.glightbox'
+      async function run(i) {
+        const [path, targets] = files[i];
+        const name = path.split("/").pop().replace(/\.enc$/, "");
+        try {
+          const data = await download(path, f => { part[i] = f * 0.8; draw(name); });
+          const plain = await decryptBuffer(data, password);
+          const url = URL.createObjectURL(new Blob([plain], { type: mimeType(path) }));
+          targets.forEach(([el, attr]) => {
+            el.setAttribute(attr, url);
+            if (el.tagName === "LINK") el.type = mimeType(path);
+            if (el.tagName === "SOURCE") el.parentElement.load();
+            if (el.classList.contains("preview-link")) el.dataset.type = "image";
           });
+          opened++;
+        } catch (e) {
+          if (e.name === "OperationError") rejected++;
+          failed++;
+          console.warn("Gagal:", path, e);
         }
+        part[i] = 1; finished++; draw(name);
+      }
 
-      } finally {
-        decryptRunning = false;
+      draw();
+      // Pastikan password benar dulu sebelum memproses semuanya
+      while (next < files.length && !opened && rejected < 2) await run(next++);
+      if (!opened && files.length) throw new Error(rejected ? "password" : "network");
+
+      await Promise.all(Array.from({ length: PARALLEL }, async () => {
+        while (next < files.length) await run(next++);
+      }));
+      return failed;
+    }
+
+    // Susun ulang galeri karena sebelumnya dihitung saat konten masih tersembunyi
+    function refreshLayout() {
+      window.dispatchEvent(new Event("resize"));
+      if (window.AOS) AOS.refreshHard();
+      if (window.Isotope) document.querySelectorAll(".isotope-container").forEach(el => {
+        const iso = Isotope.data(el);
+        if (iso) iso.layout();
+      });
+    }
+
+    function showContent(failed) {
+      $("passwordOverlay").style.display = "none";
+      $("protectedContent").style.display = "block";
+      if (window.GLightbox) window._lightbox = GLightbox({ selector: ".preview-link" });
+      document.querySelectorAll("#protectedContent img").forEach(img => img.addEventListener("load", refreshLayout, { once: true }));
+      setTimeout(refreshLayout, 300);
+      if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      if (failed) {
+        const note = document.createElement("div");
+        note.id = "loadNotice";
+        note.textContent = `${failed} file gagal dimuat. Muat ulang halaman untuk mencoba lagi. (ketuk untuk menutup)`;
+        note.onclick = () => note.remove();
+        document.body.appendChild(note);
       }
     }
 
-    /* =========================
-      UNLOCK BUTTON
-    ========================= */
-    document.getElementById("unlockBtn").addEventListener("click", async () => {
-
-      const password = document.getElementById("pwInput").value.trim();
-      const message = document.getElementById("pwMessage");
-
-      if(!password){
-        message.textContent = "Masukkan password dulu!";
+    async function unlock(password) {
+      if (running) return;
+      if (!window.crypto?.subtle) {
+        $("pwForm").hidden = false; $("pwProgress").hidden = true;
+        $("pwMessage").textContent = "Browser tidak bisa dekripsi di sini. Buka lewat alamat https.";
         return;
       }
-
-      message.textContent = "Membuka...";
-
+      running = true;
+      $("pwMessage").textContent = "";
+      $("pwForm").hidden = true;
+      $("pwProgress").hidden = false;
       try {
-
-        await decryptAll(password);
-
-        sessionStorage.setItem("resumeUnlocked","true");
-        sessionStorage.setItem("resumePassword", password);
-
-        document.getElementById("passwordOverlay").style.display = "none";
-        document.getElementById("protectedContent").style.display = "block";
-
-        message.textContent = "Berhasil dibuka!";
-
-      } catch(error){
-        console.error(error);
-        message.textContent = "Password salah!";
+        const failed = await decryptAll(password);
+        try { sessionStorage.setItem("resumePassword", password); } catch (e) {}
+        showContent(failed);
+      } catch (e) {
+        console.error(e);
+        if (e.message === "password") { try { sessionStorage.removeItem("resumePassword"); } catch (x) {} }
+        $("pwForm").hidden = false;
+        $("pwProgress").hidden = true;
+        $("pwMessage").textContent = e.message === "password"
+          ? "Password salah. Coba lagi."
+          : "File tidak bisa dimuat. Periksa koneksi lalu coba lagi.";
+        $("pwInput").select();
+        running = false;
       }
+    }
 
+    $("pwForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const password = $("pwInput").value.trim();
+      if (password) unlock(password);
+      else $("pwMessage").textContent = "Isi password dulu.";
     });
 
-    
-    /* =========================
-    AUTO UNLOCK SAAT REFRESH (FIX FINAL)
-    ========================= */
-    window.addEventListener("load", async () => {
-
-      const overlay = document.getElementById("passwordOverlay");
-      const content = document.getElementById("protectedContent");
-      const message = document.getElementById("pwMessage");
-
-      if(sessionStorage.getItem("resumeUnlocked") === "true"){
-
-        const savedPassword = sessionStorage.getItem("resumePassword");
-
-        if(savedPassword){
-
-          // tampilkan pesan loading
-          message.innerHTML = "Silakan tunggu, akan terbuka otomatis...";
-          message.style.color = "#00cc66";
-
-          try{
-
-            await decryptAll(savedPassword);
-
-            overlay.style.display = "none";
-            content.style.display = "block";
-
-          }catch(e){
-
-            console.log("Auto unlock gagal");
-            message.innerHTML = "Auto unlock gagal, silakan masukkan password lagi.";
-            message.style.color = "red";
-
-            sessionStorage.removeItem("resumeUnlocked");
-            sessionStorage.removeItem("resumePassword");
-          }
-        }
-
-      }
-
+    $("eyeBtn").addEventListener("click", () => {
+      const show = $("pwInput").type === "password";
+      $("pwInput").type = show ? "text" : "password";
+      $("eyeBtn").setAttribute("aria-pressed", show);
+      $("eyeBtn").setAttribute("aria-label", show ? "Sembunyikan password" : "Tampilkan password");
+      $("eyeBtn").firstElementChild.className = show ? "bi bi-eye-slash" : "bi bi-eye";
     });
-    
+
+    // Umur dihitung otomatis dari tanggal lahir
+    const now = new Date();
+    const age = now.getFullYear() - 1999 - (now < new Date(now.getFullYear(), 8, 19) ? 1 : 0);
+    if ($("age")) $("age").textContent = age;
+
+    let saved = null;
+    try { saved = sessionStorage.getItem("resumePassword"); } catch (e) {}
+    if (saved) unlock(saved);
+  })();
   </script>
 
 </body>
